@@ -1,0 +1,53 @@
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Database
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.1
+
+# Redis
+redis[hiredis]==5.2.1
+
+# Celery
+celery[redis]==5.4.0
+
+# Auth
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+python-multipart==0.0.20
+
+# Encryption
+cryptography==44.0.0
+
+# HTTP client
+httpx==0.28.1
+
+# Delta Exchange SDK
+delta-rest-client==0.0.7
+
+# Validation
+pydantic==2.10.4
+pydantic-settings==2.7.1
+email-validator==2.2.0
+
+# Backtesting
+backtrader==1.9.78.123
+pandas==2.2.3
+numpy==1.26.4
+ta==0.11.0
+
+# Utilities
+python-dotenv==1.0.1
+ccxt==4.3.89
+clickhouse-driver==0.2.7
+kafka-python==2.0.2
+scipy==1.13.1
+numpy==1.26.4
+pandas==2.2.2
+scikit-learn==1.5.0
+cvxpy==1.5.2
+aiohttp==3.9.5
+websockets==12.0

@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+*.tar.gz
+.DS_Store
+hb_logs/
+logs/
+lean_data/
+freqtrade_data/
+*.egg-info/
+dist/
+build/
