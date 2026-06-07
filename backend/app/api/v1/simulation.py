@@ -48,12 +48,21 @@ async def build_graph(req: BuildGraphRequest) -> Any:
         raise HTTPException(status_code=502, detail=str(e))
 
 
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
 @router.post("/graph/build/upload")
 async def build_graph_upload(file: UploadFile = File(...)) -> Any:
     try:
-        content = await file.read()
+        content = await file.read(MAX_UPLOAD_BYTES + 1)
+        if len(content) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="File too large (max 5 MB)")
+        import os
+        safe_filename = os.path.basename(file.filename or "upload.txt")
         text = content.decode("utf-8", errors="replace")
-        return await mf.build_graph(files_content=[{"text": text, "filename": file.filename}])
+        return await mf.build_graph(files_content=[{"text": text, "filename": safe_filename}])
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=502, detail=str(e))
 

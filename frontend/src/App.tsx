@@ -1,62 +1,100 @@
-import { useEffect } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
-import { Spin } from 'antd'
-import { useAuthStore } from './store/authStore'
-import AppLayout from './components/layout/AppLayout'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import Dashboard from './pages/Dashboard'
-import Terminal from './pages/Terminal'
-import ExchangeAccounts from './pages/ExchangeAccounts'
-import Strategies from './pages/Strategies'
-import StrategyDetail from './pages/StrategyDetail'
-import Backtests from './pages/Backtests'
-import MarketData from './pages/MarketData'
-import Orders from './pages/Orders'
-import Portfolio from './pages/Portfolio'
-import Risk from './pages/Risk'
-import Intelligence from './pages/Intelligence'
-import OnChain from './pages/OnChain'
-import News from './pages/News'
-import Factors from './pages/Factors'
-import PredictionMarkets from './pages/PredictionMarkets'
-import HFT from './pages/HFT'
-import HedgeFund from './pages/HedgeFund'
+import { BrowserRouter, Routes, Route, Navigate, NavLink } from 'react-router-dom'
+import { Layout, Menu, theme } from 'antd'
+import {
+  DashboardOutlined, LineChartOutlined, RobotOutlined,
+  ExperimentOutlined, ShoppingCartOutlined, FundOutlined,
+  AlertOutlined, BulbOutlined, GlobalOutlined, FileTextOutlined,
+  ThunderboltOutlined, BankOutlined, TrophyOutlined, CodeOutlined,
+  ApartmentOutlined,
+} from '@ant-design/icons'
+import SimulationPage from './pages/Simulation'
+import { useLocation } from 'react-router-dom'
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuthStore()
-  if (isLoading) return <div style={{ display: 'flex', justifyContent: 'center', marginTop: 200 }}><Spin size="large" /></div>
-  if (!isAuthenticated) return <Navigate to="/login" replace />
-  return <>{children}</>
+const { Sider, Content } = Layout
+
+const pages = [
+  { path: '/dashboard',           label: 'Dashboard',           icon: <DashboardOutlined /> },
+  { path: '/portfolio',           label: 'Portfolio',           icon: <FundOutlined /> },
+  { path: '/strategies',         label: 'Strategies',          icon: <RobotOutlined /> },
+  { path: '/orders',             label: 'Orders',              icon: <ShoppingCartOutlined /> },
+  { path: '/backtests',          label: 'Backtests',           icon: <ExperimentOutlined /> },
+  { path: '/risk',               label: 'Risk',                icon: <AlertOutlined /> },
+  { path: '/intelligence',       label: 'Intelligence',        icon: <BulbOutlined /> },
+  { path: '/simulation',         label: 'Simulation',          icon: <ApartmentOutlined /> },
+  { path: '/news',               label: 'News',                icon: <FileTextOutlined /> },
+  { path: '/onchain',            label: 'On-Chain',            icon: <GlobalOutlined /> },
+  { path: '/hft',                label: 'HFT',                 icon: <ThunderboltOutlined /> },
+  { path: '/hedge-fund',         label: 'Hedge Fund',          icon: <BankOutlined /> },
+  { path: '/prediction-markets', label: 'Prediction Markets',  icon: <TrophyOutlined /> },
+  { path: '/terminal',           label: 'Terminal',            icon: <CodeOutlined /> },
+  { path: '/market',             label: 'Market Data',         icon: <LineChartOutlined /> },
+]
+
+function Placeholder({ title }: { title: string }) {
+  return (
+    <div style={{ padding: 32, color: '#fff' }}>
+      <h2 style={{ color: '#7c3aed', marginBottom: 8 }}>{title}</h2>
+      <p style={{ color: '#6b7280' }}>This page is under construction.</p>
+    </div>
+  )
+}
+
+function Nav() {
+  const { pathname } = useLocation()
+  const selected = pages.find(p => pathname.startsWith(p.path))?.path ?? '/dashboard'
+  return (
+    <Menu
+      theme="dark"
+      mode="inline"
+      selectedKeys={[selected]}
+      style={{ background: '#111' }}
+      items={pages.map(p => ({
+        key: p.path,
+        icon: p.icon,
+        label: <NavLink to={p.path}>{p.label}</NavLink>,
+      }))}
+    />
+  )
 }
 
 export default function App() {
-  const { checkAuth } = useAuthStore()
-  useEffect(() => { checkAuth() }, [])
-
+  const { token } = theme.useToken()
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/" element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
-        <Route index element={<Dashboard />} />
-        <Route path="terminal" element={<Terminal />} />
-        <Route path="accounts" element={<ExchangeAccounts />} />
-        <Route path="strategies" element={<Strategies />} />
-        <Route path="strategies/:id" element={<StrategyDetail />} />
-        <Route path="backtests" element={<Backtests />} />
-        <Route path="market" element={<MarketData />} />
-        <Route path="orders" element={<Orders />} />
-        <Route path="portfolio" element={<Portfolio />} />
-        <Route path="risk" element={<Risk />} />
-        <Route path="intelligence" element={<Intelligence />} />
-        <Route path="onchain" element={<OnChain />} />
-        <Route path="news" element={<News />} />
-        <Route path="factors" element={<Factors />} />
-        <Route path="prediction-markets" element={<PredictionMarkets />} />
-        <Route path="hft" element={<HFT />} />
-        <Route path="hedge-fund" element={<HedgeFund />} />
-      </Route>
-    </Routes>
+    <BrowserRouter>
+      <Layout style={{ minHeight: '100vh', background: '#0a0a0a' }}>
+        <Sider
+          width={220}
+          style={{ background: '#111', borderRight: '1px solid #1f1f1f' }}
+          collapsible
+        >
+          <div style={{
+            padding: '16px 20px',
+            fontWeight: 700,
+            fontSize: 18,
+            color: '#7c3aed',
+            letterSpacing: 1,
+            borderBottom: '1px solid #1f1f1f',
+          }}>
+            QuantOS
+          </div>
+          <Nav />
+        </Sider>
+        <Layout style={{ background: '#0a0a0a' }}>
+          <Content>
+            <Routes>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/simulation/*" element={<SimulationPage />} />
+              {pages.filter(p => p.path !== '/simulation').map(p => (
+                <Route
+                  key={p.path}
+                  path={`${p.path}/*`}
+                  element={<Placeholder title={p.label} />}
+                />
+              ))}
+            </Routes>
+          </Content>
+        </Layout>
+      </Layout>
+    </BrowserRouter>
   )
 }

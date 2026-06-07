@@ -2,7 +2,7 @@ import logging
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, Request, Response, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
@@ -14,6 +14,7 @@ from app.api.v1 import (
     news, factors, prediction_markets, hft, hedge_fund, websocket,
     simulation
 )
+from app.core.dependencies import get_current_user
 from app.services.engines.engine_manager import engine_manager
 from app.services.intelligence.news_aggregator import news_aggregator
 
@@ -96,7 +97,12 @@ app.include_router(prediction_markets.router, prefix="/api/v1/prediction-markets
 app.include_router(hft.router,                prefix="/api/v1/hft",                tags=["hft"])
 app.include_router(hedge_fund.router,         prefix="/api/v1/hedge-fund",         tags=["hedge-fund"])
 app.include_router(websocket.router)
-app.include_router(simulation.router, prefix="/api/v1/simulation", tags=["simulation"])
+app.include_router(
+    simulation.router,
+    prefix="/api/v1/simulation",
+    tags=["simulation"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @app.get("/api/v1/health")
