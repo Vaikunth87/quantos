@@ -11,7 +11,8 @@ from app.core.database import engine, Base
 from app.api.v1 import (
     auth, accounts, strategies, backtests, market,
     orders, portfolio, risk, intelligence, onchain,
-    news, factors, prediction_markets, hft, hedge_fund, websocket
+    news, factors, prediction_markets, hft, hedge_fund, websocket,
+    simulation
 )
 from app.services.engines.engine_manager import engine_manager
 from app.services.intelligence.news_aggregator import news_aggregator
@@ -95,6 +96,7 @@ app.include_router(prediction_markets.router, prefix="/api/v1/prediction-markets
 app.include_router(hft.router,                prefix="/api/v1/hft",                tags=["hft"])
 app.include_router(hedge_fund.router,         prefix="/api/v1/hedge-fund",         tags=["hedge-fund"])
 app.include_router(websocket.router)
+app.include_router(simulation.router, prefix="/api/v1/simulation", tags=["simulation"])
 
 
 @app.get("/api/v1/health")

@@ -82,15 +82,15 @@ services:
     build:
       context: ./engines/mirofish
       dockerfile: Dockerfile
-    env_file: .env
     environment:
       - LLM_API_KEY=${MIROFISH_LLM_API_KEY}
       - LLM_BASE_URL=${MIROFISH_LLM_BASE_URL}
       - LLM_MODEL_NAME=${MIROFISH_LLM_MODEL_NAME}
       - ZEP_API_KEY=${MIROFISH_ZEP_API_KEY}
       - REDIS_URL=redis://redis:6379/1
+      - FLASK_DEBUG=false
     ports:
-      - "5001:5001"
+      - "127.0.0.1:5001:5001"
     depends_on:
       - redis
     command: sh -c "cd backend && uv run python run.py"
