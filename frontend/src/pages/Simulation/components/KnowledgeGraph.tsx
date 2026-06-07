@@ -1,4 +1,4 @@
-import ForceGraph2D from 'react-force-graph/ForceGraph2D'
+import ForceGraph2D from 'react-force-graph-2d'
 import type { GraphData, GraphNode } from '../../../types/simulation'
 
 const NODE_COLORS: Record<string, string> = {
