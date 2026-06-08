@@ -5,9 +5,10 @@ import {
   ExperimentOutlined, ShoppingCartOutlined, FundOutlined,
   AlertOutlined, BulbOutlined, GlobalOutlined, FileTextOutlined,
   ThunderboltOutlined, BankOutlined, TrophyOutlined, CodeOutlined,
-  ApartmentOutlined,
+  ApartmentOutlined, TeamOutlined,
 } from '@ant-design/icons'
 import SimulationPage from './pages/Simulation'
+import AgentTeamPage from './pages/AgentTeam'
 import { useLocation } from 'react-router-dom'
 
 const { Sider, Content } = Layout
@@ -21,6 +22,7 @@ const pages = [
   { path: '/risk',               label: 'Risk',                icon: <AlertOutlined /> },
   { path: '/intelligence',       label: 'Intelligence',        icon: <BulbOutlined /> },
   { path: '/simulation',         label: 'Simulation',          icon: <ApartmentOutlined /> },
+  { path: '/agent-team',         label: 'Agent Team',          icon: <TeamOutlined /> },
   { path: '/news',               label: 'News',                icon: <FileTextOutlined /> },
   { path: '/onchain',            label: 'On-Chain',            icon: <GlobalOutlined /> },
   { path: '/hft',                label: 'HFT',                 icon: <ThunderboltOutlined /> },
@@ -84,7 +86,8 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/simulation/*" element={<SimulationPage />} />
-              {pages.filter(p => p.path !== '/simulation').map(p => (
+              <Route path="/agent-team/*" element={<AgentTeamPage />} />
+              {pages.filter(p => p.path !== '/simulation' && p.path !== '/agent-team').map(p => (
                 <Route
                   key={p.path}
                   path={`${p.path}/*`}
