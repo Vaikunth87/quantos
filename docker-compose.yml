@@ -77,25 +77,6 @@ services:
         condition: service_healthy
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
-  # ─── MiroFish Simulation Engine ───────────────────────────────
-  mirofish:
-    build:
-      context: ./engines/mirofish
-      dockerfile: Dockerfile
-    environment:
-      - LLM_API_KEY=${MIROFISH_LLM_API_KEY}
-      - LLM_BASE_URL=${MIROFISH_LLM_BASE_URL}
-      - LLM_MODEL_NAME=${MIROFISH_LLM_MODEL_NAME}
-      - ZEP_API_KEY=${MIROFISH_ZEP_API_KEY}
-      - REDIS_URL=redis://redis:6379/1
-      - FLASK_DEBUG=false
-    ports:
-      - "127.0.0.1:5001:5001"
-    depends_on:
-      - redis
-    command: sh -c "cd backend && uv run python run.py"
-    restart: unless-stopped
-
   # ─── HFT Engine (low-latency, Rust-backed) ────────────────────
   hft-engine:
     build:

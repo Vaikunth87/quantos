@@ -11,3 +11,6 @@ freqtrade_data/
 *.egg-info/
 dist/
 build/
+
+# macOS / exFAT metadata
+._*

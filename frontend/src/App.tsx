@@ -9,6 +9,8 @@ import {
 } from '@ant-design/icons'
 import SimulationPage from './pages/Simulation'
 import AgentTeamPage from './pages/AgentTeam'
+import TerminalPage from './pages/Terminal'
+import HFTPage from './pages/HFT'
 import { useLocation } from 'react-router-dom'
 
 const { Sider, Content } = Layout
@@ -87,7 +89,9 @@ export default function App() {
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/simulation/*" element={<SimulationPage />} />
               <Route path="/agent-team/*" element={<AgentTeamPage />} />
-              {pages.filter(p => p.path !== '/simulation' && p.path !== '/agent-team').map(p => (
+              <Route path="/terminal/*" element={<TerminalPage />} />
+              <Route path="/hft/*" element={<HFTPage />} />
+              {pages.filter(p => ![ '/simulation', '/agent-team', '/terminal', '/hft' ].includes(p.path)).map(p => (
                 <Route
                   key={p.path}
                   path={`${p.path}/*`}

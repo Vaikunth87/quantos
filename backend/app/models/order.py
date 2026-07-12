@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, Float, DateTime, ForeignKey, JSON, Enum as SAEnum
+from sqlalchemy import Column, String, Float, DateTime, ForeignKey, JSON, Boolean, Enum as SAEnum
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.core.database import Base
@@ -60,5 +60,3 @@ class Order(Base):
 
     strategy = relationship("Strategy", back_populates="orders")
     exchange_account = relationship("ExchangeAccount", back_populates="orders")
-
-from sqlalchemy import Boolean

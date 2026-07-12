@@ -1,93 +1,77 @@
 import { useState } from 'react'
-import { Steps, Alert } from 'antd'
-import { UploadOutlined, AimOutlined, ThunderboltOutlined, BarChartOutlined } from '@ant-design/icons'
-import SeedUpload from './stages/SeedUpload'
-import GoalInput from './stages/GoalInput'
-import RunSimulation from './stages/RunSimulation'
-import Results from './stages/Results'
-import type { SimulationState } from '../../types/simulation'
 
-const STEP_ICONS = [<UploadOutlined />, <AimOutlined />, <ThunderboltOutlined />, <BarChartOutlined />]
-const STEP_TITLES = ['Seed Upload', 'Define Goal', 'Run Simulation', 'Results']
+const VIEWS = [
+  {
+    key: 'process',
+    label: 'Knowledge Graph',
+    url: 'https://666ghj.github.io/mirofish-demo/console/process/proj_f95898d38529',
+  },
+  {
+    key: 'simulation',
+    label: 'Simulation Results',
+    url: 'https://666ghj.github.io/mirofish-demo/console/simulation/sim_3b1c86fb56b0',
+  },
+]
 
-const initialState: SimulationState = {
-  stage: 1,
-  seedText: '',
-  seedFiles: [],
-  goal: '',
-  graphTaskId: null,
-  graphId: null,
-  graphData: null,
-  simulationId: null,
-  profiles: [],
-  config: null,
-  runStatus: null,
-  report: null,
-}
+// Height of the MiroFish top nav bar to cover
+const COVER_HEIGHT = 56
 
 export default function SimulationPage() {
-  const [state, setState] = useState<SimulationState>(initialState)
-  const [error, setError] = useState<string | null>(null)
-
-  const update = (partial: Partial<SimulationState>) =>
-    setState(s => ({ ...s, ...partial }))
+  const [active, setActive] = useState('process')
+  const current = VIEWS.find(v => v.key === active)!
 
   return (
-    <div style={{ background: '#fff', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '16px 32px', borderBottom: '1px solid #e5e7eb', background: '#fff' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div>
-            <span style={{ fontWeight: 700, fontSize: 18, color: '#7c3aed' }}>Simulation</span>
-            <span style={{ color: '#6b7280', fontSize: 12, marginLeft: 12 }}>
-              Powered by MiroFish Swarm Intelligence
-            </span>
-          </div>
-          <Steps
-            size="small"
-            current={state.stage - 1}
-            items={STEP_TITLES.map((t, i) => ({ title: t, icon: STEP_ICONS[i] }))}
-            style={{ maxWidth: 600 }}
-          />
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', background: '#0a0a0a' }}>
+      {/* QuantOS header bar */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 0,
+        background: '#111', borderBottom: '1px solid #1f1f1f',
+        height: 48, flexShrink: 0, paddingLeft: 24,
+      }}>
+        <span style={{ fontWeight: 700, fontSize: 16, color: '#7c3aed', marginRight: 32 }}>
+          QuantOS · Simulation
+        </span>
+        {VIEWS.map(v => (
+          <button
+            key={v.key}
+            onClick={() => setActive(v.key)}
+            style={{
+              background: 'none', border: 'none', cursor: 'pointer',
+              padding: '0 20px', height: 48,
+              color: active === v.key ? '#7c3aed' : '#9ca3af',
+              fontWeight: active === v.key ? 600 : 400,
+              fontSize: 14,
+              borderBottom: active === v.key ? '2px solid #7c3aed' : '2px solid transparent',
+              transition: 'color 0.15s',
+            }}
+          >
+            {v.label}
+          </button>
+        ))}
       </div>
 
-      {error && (
-        <Alert
-          type="error"
-          message={error}
-          closable
-          onClose={() => setError(null)}
-          style={{ margin: '12px 32px 0' }}
-        />
-      )}
+      {/* Iframe wrapper — clips the MiroFish top bar */}
+      <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
+        {/* Covers the MiroFish header inside the iframe */}
+        <div style={{
+          position: 'absolute', top: 0, left: 0, right: 0,
+          height: COVER_HEIGHT, background: '#111',
+          zIndex: 10, pointerEvents: 'none',
+        }} />
 
-      <div style={{ flex: 1 }}>
-        {state.stage === 1 && (
-          <SeedUpload
-            onNext={(seedText, seedFiles) => update({ seedText, seedFiles, stage: 2 })}
-          />
-        )}
-        {state.stage === 2 && (
-          <GoalInput
-            onNext={goal => update({ goal, stage: 3 })}
-            onBack={() => update({ stage: 1 })}
-          />
-        )}
-        {state.stage === 3 && (
-          <RunSimulation
-            seedText={state.seedText}
-            seedFiles={state.seedFiles}
-            goal={state.goal}
-            onComplete={partial => update({ ...partial, stage: 4 })}
-            onError={msg => setError(msg)}
-          />
-        )}
-        {state.stage === 4 && state.graphId && state.simulationId && (
-          <Results
-            graphId={state.graphId}
-            simulationId={state.simulationId}
-          />
-        )}
+        <iframe
+          key={current.url}
+          src={current.url}
+          style={{
+            width: '100%',
+            height: `calc(100% + ${COVER_HEIGHT}px)`,
+            marginTop: -COVER_HEIGHT,
+            border: 'none',
+            display: 'block',
+          }}
+          title={current.label}
+          allow="clipboard-read; clipboard-write"
+        />
       </div>
     </div>
   )
